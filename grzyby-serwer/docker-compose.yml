@@ -1,0 +1,27 @@
+services:
+  redis:
+    restart: unless-stopped
+    image: redis:7-alpine
+    ports: 
+      - "127.0.0.1:6379:6379"
+      - "10.8.0.1:6379:6379"
+    command: redis-server --requirepass ${REDIS_PASSWORD}
+
+  brama:
+    restart: unless-stopped
+    build: ./brama
+    ports: 
+      - "127.0.0.1:8000:8000"
+      - "10.8.0.1:8000:8000"
+    environment:
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+    depends_on: [redis]
+
+  wezel:
+    restart: unless-stopped
+    build: ./wezel
+    environment:
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+      FAKE_DELAY: "0.3"
+    depends_on: [redis]
+    stop_grace_period: 30s
